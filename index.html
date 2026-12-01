@@ -87,6 +87,16 @@ fieldset.al{grid-column:1/-1;border:0;padding:0;margin:0}fieldset.al legend{font
 .buy .pr{font:600 28px/1 Inter,sans-serif}.buy small{color:var(--mut);font-size:13px}
 .buy a{display:block;text-align:center;padding:10px;border-radius:10px;background:var(--sea);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
 .tg{justify-self:end;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--ok);color:var(--card)}
+.ins{grid-column:1/-1;border-top:1px dashed var(--line);padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr) 150px 150px;gap:10px 18px;align-items:center;background:color-mix(in srgb,var(--bg) 55%,var(--card))}
+.adv{display:grid;gap:8px;justify-items:start}
+.ad{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;font-weight:600;font-size:15px}
+.ad::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.ad.buy{background:light-dark(#fde3d3,#4a2412);color:light-dark(#8a2c00,#ffb184)}.ad.ok{background:light-dark(#d5f5e6,#123d2b);color:light-dark(#0f6b45,#7fe0b0)}.ad.wait{background:light-dark(#dcebfb,#14365a);color:light-dark(#0d4a7a,#9cccff)}
+.adv .dx{font-size:13px;color:var(--mut)}
+.adv details{font-size:14px;color:var(--mut)}.adv summary{cursor:pointer;color:var(--lk);font-weight:600;list-style:none;min-height:24px}.adv summary::-webkit-details-marker{display:none}.adv summary::after{content:" ▾"}.adv details[open] summary::after{content:" ▴"}.adv details p{margin:6px 0 0;max-width:62ch}
+.gg{text-align:center;font-size:13px;color:var(--mut)}.gg b{display:flex;align-items:flex-end;justify-content:center;min-height:2.7em;color:var(--ink);font-size:13px;margin-bottom:2px;line-height:1.3}.gg svg{width:150px;height:84px;overflow:visible}
+.gg svg text{font:12px Inter,sans-serif;fill:var(--mut)}.gg svg .gv{font:700 19px Inter,sans-serif;fill:var(--ink)}
+@media(max-width:700px){.ins{grid-template-columns:1fr 1fr}.adv{grid-column:1/-1}.gg svg{width:100%;max-width:150px}}
 .co{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;font-weight:600;color:#fff;width:max-content}.co.U2{background:#c74d00}.co.TP{background:#0a7d3e}
 /* sites + charts */
 .bars{display:grid;gap:10px;margin-top:12px}
@@ -338,6 +348,15 @@ function best(){const B=$('best');if(!TR||st.tt=='mc'){B.hidden=true;return}
  ${same?'<span class="sv">São as datas que escolheste</span>':mt!=null?`<span class="sv">Poupas ${mt-x.t} € face às tuas datas (${mt} €)</span>`:''}</div>
  ${same?'':`<button type="button" id="usebest" data-a="${x.a}" data-b="${x.b||''}">Usar estas datas</button>`}`}
 $('best').addEventListener('click',e=>{const b=e.target.closest('#usebest');if(!b)return;$('di').value=b.dataset.a;if(b.dataset.b)$('dv').value=b.dataset.b;allVol=false;shown=8;run();$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+function gauge(t,f,val,l,r,c){f=Math.max(0,Math.min(1,f));const L=Math.PI*48;
+ return `<div class="gg"><b>${t}</b><svg viewBox="0 0 120 76" role="img" aria-label="${t}: ${val}"><path d="M12,62 A48,48 0 0 1 108,62" fill="none" stroke="var(--line)" stroke-width="12" stroke-linecap="round"/><path d="M12,62 A48,48 0 0 1 108,62" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(f*L).toFixed(1)} ${L.toFixed(1)}"/><text class="gv" x="60" y="58" text-anchor="middle">${val}</text><text x="12" y="76" text-anchor="middle">${l}</text><text x="108" y="76" text-anchor="middle">${r}</text></svg></div>`}
+const SC={g:'#2e9e5b',a:'#e0a800',r:'#e0605a'};
+function ins(x,R,ow){const w=Math.max(0,daysTo(x.a)),pk=peak(x.a),pr=Math.round(interp(pk?PA:PN,w)*100),pos=R.max>R.min?(x.t-R.min)/(R.max-R.min):0;
+ const adv=pr<25?['buy','Comprar já']:pos<=.33?['ok','Bom preço: comprar']:['wait','Esperar, o preço pode descer'];
+ const zone=pos<=.33?'na parte baixa':pos<=.66?'a meio':'na parte alta';
+ const why=`Faltam ${w} dias para a ida${pk?', em época alta':''}. Pela estimativa da página, há cerca de ${pr}% de hipótese de o preço descer até ao voo${pr<25?', e o mais provável é subir':''}. Os ${x.t} € estão ${zone} da gama de preços guardados para esta rota com os teus filtros (${R.min} a ${R.max} €)${x.t>R.min?`, ${x.t-R.min} € acima do mais barato`:''}.${PS&&!ow?` O Google Voos classifica os preços atuais para ${sh(PS.di)}–${sh(PS.dv)} como ${lvl(PS.now,PS)}s (habitual: ${PS.lo}–${PS.hi} €).`:''} A probabilidade é uma estimativa feita com padrões gerais das companhias, não uma previsão garantida.`;
+ return `<div class="ins"><div class="adv"><span class="ad ${adv[0]}">${adv[1]}</span>${x.t>R.min?`<span class="dx">${x.t-R.min} € acima do mais barato (${R.min} €)</span>`:'<span class="dx">O preço mais baixo guardado</span>'}<details><summary>Porquê?</summary><p>${why}</p></details></div>
+ ${gauge('Probabilidade de descida',pr/100,pr+'%','0','100',pr>=50?SC.g:pr>=25?SC.a:SC.r)}${gauge('Gama de preços',pos,x.t+' €',R.min,R.max,pos<=.33?SC.g:pos<=.66?SC.a:SC.r)}</div>`}
 function prices(){
  const {o,d}=st,ow=st.tt=='ow';
  if(!TR){$('resbody').hidden=true;$('nores').hidden=false;
@@ -353,12 +372,13 @@ function prices(){
  $('st').innerHTML=[['best','Melhor'],['cheap','Mais barato'],['fast','Mais rápido']].map(([k,n])=>{const t=C.slice().sort(by[k])[0];return `<button type="button" role="tab" data-s="${k}" aria-selected="${k==sort}">${n}<em>${t?t.t+' €':'–'}</em><small>${t?hm(t.d)+' no ar':''}</small></button>`}).join('');
  C.sort(by[sort]);const lo=mt(C);
  $('rh').textContent=C.length?`${nm(o).replace(/ \(.*/,'')} → ${nm(d).replace(/ \(.*/,'')}, ${sh(rIda)}${ow?'':rVol?' a '+sh(rVol):', qualquer volta'}: desde ${lo} €`:`${nm(o)} → ${nm(d)}: sem voos com estes filtros`;
- $('rsub').textContent=`${ow?'Voos só de ida':'Combinações de dois bilhetes só de ida (ida + volta)'}, com as companhias, o horário e as escolhas de cima. Toca noutra data para mudar a pesquisa. Preços do ${TR.src} a ${TR.when}, para 1 adulto e sem mala de porão; mudam várias vezes por dia.`;
+ $('rsub').textContent=`${ow?'Voos só de ida':'Combinações de dois bilhetes só de ida (ida + volta)'}, com as companhias, o horário e as escolhas de cima. Toca noutra data para mudar a pesquisa. Os medidores de cada voo são uma estimativa: abre "Porquê?" para ver como são calculados. Preços do ${TR.src} a ${TR.when}, para 1 adulto e sem mala de porão; mudam várias vezes por dia.`;
  $('cnt').textContent=C.length+(ow?' voos':' combinações');
  const GN=c=>c=='TP'?'TAP Air Portugal':'easyJet';
+ const AR=combos(null,null),RG={min:Math.min(...AR.map(c=>c.t)),max:Math.max(...AR.map(c=>c.t))};
  $('cb').innerHTML=C.slice(0,shown).map(x=>`<article class="card ${!ow&&!rVol&&x.b==st.dv&&x.a==st.di?'mine':''}"><div class="lgs">${legH('Ida',sh(x.a),x.i,o,d)}${ow?'':legH('Volta',sh(x.b),x.v,d,o)}</div>
  <div class="buy">${x.t==lo?'<span class="tg">Mais barato</span>':''}<div><div class="pr">${x.t} €</div><small>${ow?'1 adulto':`${x.i[3]} € + ${x.v[3]} €, 1 adulto`}</small></div>
- <a href="${gf(o,d,x.a,null,GN(x.i[0]))}" target="_blank" rel="noopener">Ver ida</a>${ow?'':`<a href="${gf(d,o,x.b,null,GN(x.v[0]))}" target="_blank" rel="noopener">Ver volta</a>`}</div></article>`).join('')||'<p class="mut">Sem voos com estes filtros. Experimenta alargar o horário ou mudar as companhias.</p>';
+ <a href="${gf(o,d,x.a,null,GN(x.i[0]))}" target="_blank" rel="noopener">Ver ida</a>${ow?'':`<a href="${gf(d,o,x.b,null,GN(x.v[0]))}" target="_blank" rel="noopener">Ver volta</a>`}</div>${ins(x,RG,ow)}</article>`).join('')||'<p class="mut">Sem voos com estes filtros. Experimenta alargar o horário ou mudar as companhias.</p>';
  $('more').hidden=C.length<=shown}
 $('is').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('di').value=b.dataset.k;if(st.tt=='rt'&&$('dv').value&&$('dv').value<=b.dataset.k)$('dv').value=add(b.dataset.k,6);shown=8;run()});
 $('ds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){$('dv').value=b.dataset.k;allVol=false}else allVol=true;shown=8;run()});
